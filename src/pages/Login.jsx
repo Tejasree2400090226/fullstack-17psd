@@ -38,21 +38,25 @@ function Login() {
       return;
     }
 
-    // ✅ Create fake user object
+    // 🔥 Clear previous session first
+    localStorage.removeItem("role");
+    localStorage.removeItem("user");
+
+    // Create user object
     const userData = {
       name: email.split("@")[0],
       email: email
     };
 
-    // ✅ Save in localStorage
+    // Save new session
     localStorage.setItem("role", role);
     localStorage.setItem("user", JSON.stringify(userData));
 
-    // ✅ Redirect
+    // Redirect properly
     if (role === "student") {
-      navigate("/dashboard");
+      navigate("/dashboard", { replace: true });
     } else {
-      navigate("/teacher");
+      navigate("/teacher", { replace: true });
     }
   };
 
@@ -75,6 +79,7 @@ function Login() {
 
           <div className="login-tabs">
             <button
+              type="button"
               className={role === "student" ? "active-tab" : ""}
               onClick={() => setRole("student")}
             >
@@ -82,6 +87,7 @@ function Login() {
             </button>
 
             <button
+              type="button"
               className={role === "teacher" ? "active-tab" : ""}
               onClick={() => setRole("teacher")}
             >
@@ -137,7 +143,11 @@ function Login() {
             </small>
           </div>
 
-          <button className="login-button" onClick={handleLogin}>
+          <button
+            className="login-button"
+            type="button"
+            onClick={handleLogin}
+          >
             {role === "student"
               ? "Sign In as Student"
               : "Sign In as Teacher"}

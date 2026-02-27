@@ -1,5 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Login from "./pages/Login";
 
@@ -26,14 +25,6 @@ import Layout from "./components/Layout";
 import TeacherLayout from "./layouts/TeacherLayout";
 
 function App() {
-
-  const [role, setRole] = useState(null);
-
-  useEffect(() => {
-    const storedRole = localStorage.getItem("role");
-    setRole(storedRole);
-  }, []);
-
   return (
     <BrowserRouter>
       <Routes>
@@ -42,13 +33,7 @@ function App() {
         <Route path="/" element={<Login />} />
 
         {/* STUDENT ROUTES */}
-        <Route
-          element={
-            role === "student"
-              ? <Layout />
-              : <Navigate to="/" />
-          }
-        >
+        <Route element={<Layout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/projects/new" element={<NewProject />} />
@@ -61,14 +46,7 @@ function App() {
         </Route>
 
         {/* TEACHER ROUTES */}
-        <Route
-          path="/teacher"
-          element={
-            role === "teacher"
-              ? <TeacherLayout />
-              : <Navigate to="/" />
-          }
-        >
+        <Route path="/teacher" element={<TeacherLayout />}>
           <Route index element={<TeacherOverview />} />
           <Route path="overview" element={<TeacherOverview />} />
           <Route path="submissions" element={<TeacherSubmissions />} />

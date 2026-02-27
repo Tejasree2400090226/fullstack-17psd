@@ -5,33 +5,69 @@ function NewProject() {
 
   const navigate = useNavigate();
 
+  const user = JSON.parse(localStorage.getItem("user"));
+
   const [formData, setFormData] = useState({
     title: "",
     description: "",
     tech: "",
     deadline: "",
-    milestone1: "",
-    milestone2: "",
-    milestone3: "",
+    milestone: ""
   });
-
-  const [success, setSuccess] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value,
+      [e.target.name]: e.target.value
     });
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    setSuccess(true);
+    /* ===== LOAD STUDENTS ===== */
+    let students =
+      JSON.parse(localStorage.getItem("students")) || [];
 
-    setTimeout(() => {
-      navigate("/projects");
-    }, 2000);
+    /* ===== FIND CURRENT STUDENT ===== */
+    let studentIndex = students.findIndex(
+      s => s.email === user.email
+    );
+
+    const newProject = {
+      id: Date.now(),
+      ...formData,
+      progress: 10,
+      status: "Submitted"
+    };
+
+    // ✅ If student already exists
+    if (studentIndex !== -1) {
+      students[studentIndex].projects =
+        students[studentIndex].projects || [];
+
+      students[studentIndex].projects.push(newProject);
+    }
+    else {
+      // ✅ create new student entry
+      students.push({
+        name: user.name,
+        email: user.email,
+        score: 70,
+        projects: [newProject],
+        feedback: []
+      });
+    }
+
+    /* ===== SAVE ===== */
+    localStorage.setItem(
+      "students",
+      JSON.stringify(students)
+    );
+
+    alert("Project submitted successfully!");
+
+    navigate("/projects");
   };
 
   return (
@@ -39,22 +75,15 @@ function NewProject() {
 
       <h1>Create New Project</h1>
 
-      {success && (
-        <div className="success-message">
-          🎉 Project Successfully Submitted!
-        </div>
-      )}
-
       <form className="project-form" onSubmit={handleSubmit}>
 
         <div className="form-group">
           <label>Project Title</label>
           <input
-            type="text"
             name="title"
-            required
-            value={formData.title}
+            placeholder="Ex: AI Portfolio Tracker"
             onChange={handleChange}
+            required
           />
         </div>
 
@@ -62,69 +91,50 @@ function NewProject() {
           <label>Description</label>
           <textarea
             name="description"
+            placeholder="Describe your project goal..."
+            onChange={handleChange}
             required
-            rows="4"
-            value={formData.description}
-            onChange={handleChange}
           />
         </div>
 
         <div className="form-group">
-          <label>Technologies (comma separated)</label>
+          <label>Technologies</label>
           <input
-            type="text"
             name="tech"
-            value={formData.tech}
+            placeholder="React, Node, MongoDB"
             onChange={handleChange}
           />
         </div>
 
         <div className="form-group">
-          <label>Final Deadline</label>
+          <label>Deadline</label>
           <input
             type="date"
             name="deadline"
-            required
-            value={formData.deadline}
-            onChange={handleChange}
-          />
-        </div>
-
-        <h3>Milestones</h3>
-
-        <div className="form-row">
-          <input
-            type="text"
-            name="milestone1"
-            placeholder="Milestone 1"
-            value={formData.milestone1}
-            onChange={handleChange}
-          />
-          <input
-            type="text"
-            name="milestone2"
-            placeholder="Milestone 2"
-            value={formData.milestone2}
             onChange={handleChange}
           />
         </div>
 
         <div className="form-group">
-          <input
-            type="text"
-            name="milestone3"
-            placeholder="Milestone 3"
-            value={formData.milestone3}
+          <label>Milestone</label>
+          <select
+            name="milestone"
             onChange={handleChange}
-          />
+          >
+            <option value="">Select milestone</option>
+            <option>Problem Statement</option>
+            <option>System Design</option>
+            <option>Frontend Prototype</option>
+            <option>Backend Development</option>
+            <option>Final Submission</option>
+          </select>
         </div>
 
-        <button type="submit" className="submit-btn">
+        <button className="submit-btn">
           Submit Project
         </button>
 
       </form>
-
     </div>
   );
 }
